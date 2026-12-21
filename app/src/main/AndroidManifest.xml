@@ -4,6 +4,8 @@
 
     <!-- Enumerate all installed launcher apps -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
+    <!-- Allow launching the system uninstall flow for other apps -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Expand notification shade / quick settings from swipe-down gesture -->
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
     <!-- Built-in weather widget -->

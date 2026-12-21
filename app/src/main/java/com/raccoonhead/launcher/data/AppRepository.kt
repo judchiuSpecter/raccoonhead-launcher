@@ -120,9 +120,24 @@ class AppRepository(private val context: Context) {
     }
 
     fun uninstall(packageName: String) {
-        val intent = Intent(Intent.ACTION_DELETE, Uri.parse("package:$packageName"))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try { context.startActivity(intent) } catch (_: Exception) { }
+        val pkgUri = Uri.parse("package:$packageName")
+        val intent = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            Intent(Intent.ACTION_DELETE, pkgUri).apply {
+                putExtra(Intent.EXTRA_RETURN_RESULT, true)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        } else {
+            Intent(Intent.ACTION_UNINSTALL_PACKAGE, pkgUri).apply {
+                putExtra(Intent.EXTRA_RETURN_RESULT, true)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        }
+        try {
+            context.startActivity(intent)
+        } catch (_: Exception) {
+            // Fallback: open the app's system info page where the user can uninstall manually.
+            openAppInfo(packageName)
+        }
     }
 
     fun openAppNotificationSettings(packageName: String) {

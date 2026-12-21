@@ -352,6 +352,7 @@ fun HomeScreen(env: LauncherEnv) {
                                 settings = settings,
                                 hostManager = host,
                                 prefs = prefs,
+                                homeVisible = env.homeVisible.value,
                                 editMode = editWidgets,
                                 onEditModeChange = { editWidgets = it },
                                 onDeleteSlot = { deleteWidget(it) },

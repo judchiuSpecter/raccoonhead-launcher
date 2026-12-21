@@ -80,22 +80,24 @@ fun BuiltinWidgetContent(
     slotKind: String,
     config: String,
     prefs: LauncherPrefs,
+    homeVisible: Boolean,
     onEditNote: () -> Unit,
 ) {
     when (slotKind) {
-        "CLOCK" -> ClockWidget(config)
+        "CLOCK" -> ClockWidget(config, homeVisible)
         "CALENDAR" -> CalendarWidget()
         "WEATHER" -> WeatherWidget(prefs)
         "BATTERY" -> BatteryWidget()
-        "NOW_PLAYING" -> NowPlayingWidget()
+        "NOW_PLAYING" -> NowPlayingWidget(homeVisible)
         "NOTE" -> NoteWidget(config) { onEditNote() }
     }
 }
 
 @Composable
-private fun ClockWidget(style: String) {
+private fun ClockWidget(style: String, homeVisible: Boolean) {
     var now by remember { mutableStateOf(Date()) }
-    LaunchedEffect(style) {
+    LaunchedEffect(style, homeVisible) {
+        if (!homeVisible) return@LaunchedEffect
         while (true) {
             now = Date()
             delay(if (style == "analog") 1000L else 15_000L)
@@ -371,7 +373,7 @@ private fun BatteryWidget() {
 private data class MediaItem(val title: String, val artist: String, val playing: Boolean, val art: Bitmap?, val packageName: String)
 
 @Composable
-private fun NowPlayingWidget() {
+private fun NowPlayingWidget(homeVisible: Boolean) {
     val context = LocalContext.current
     var item by remember { mutableStateOf<MediaItem?>(null) }
     var hasListener by remember { mutableStateOf(false) }
@@ -409,20 +411,18 @@ private fun NowPlayingWidget() {
         }
     }
 
-    DisposableEffect(context) {
-        refresh()
-        val msm = context.getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager
-        val listener = MediaSessionManager.OnActiveSessionsChangedListener { refresh() }
-        val comp = ComponentName(context, RaccoonheadNotificationListenerService::class.java)
-        try { msm?.addOnActiveSessionsChangedListener(listener, comp) } catch (_: Exception) { }
-        onDispose {
-            try { msm?.removeOnActiveSessionsChangedListener(listener) } catch (_: Exception) { }
-        }
-    }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(3000)
+    DisposableEffect(context, homeVisible) {
+        if (!homeVisible) {
+            onDispose { }
+        } else {
             refresh()
+            val msm = context.getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager
+            val listener = MediaSessionManager.OnActiveSessionsChangedListener { refresh() }
+            val comp = ComponentName(context, RaccoonheadNotificationListenerService::class.java)
+            try { msm?.addOnActiveSessionsChangedListener(listener, comp) } catch (_: Exception) { }
+            onDispose {
+                try { msm?.removeOnActiveSessionsChangedListener(listener) } catch (_: Exception) { }
+            }
         }
     }
 
@@ -449,7 +449,7 @@ private fun NowPlayingWidget() {
             try {
                 if (current.playing) controllerRef?.transportControls?.pause()
                 else controllerRef?.transportControls?.play()
-                delayRefresh(item, ::refresh)
+                refresh()
             } catch (_: Exception) { }
         },
         verticalAlignment = Alignment.CenterVertically,
@@ -480,10 +480,6 @@ private fun NowPlayingWidget() {
     }
 }
 
-private fun delayRefresh(@Suppress("UNUSED_PARAMETER") item: Any?, refresh: () -> Unit) {
-    // Poll loop in the widget refreshes every 3s; immediate refresh helps feel.
-    refresh()
-}
 
 @Composable
 private fun NoteWidget(text: String, onEditNote: () -> Unit) {

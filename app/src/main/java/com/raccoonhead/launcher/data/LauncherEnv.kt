@@ -17,6 +17,9 @@ class LauncherEnv(
 ) {
     val showSearch: MutableState<Boolean> = mutableStateOf(false)
     val homeVisible: MutableState<Boolean> = mutableStateOf(true)
+    /** True only while this Activity is started/resumed (not backgrounded by Home/Recents
+     *  or another app). Combined with screen/search state to compute [homeVisible]. */
+    val appForeground: MutableState<Boolean> = mutableStateOf(true)
     val resetTick = mutableIntStateOf(0)
 
     /** Updated by the widget section; used to scope double-tap / swipe gestures. */

@@ -151,8 +151,9 @@ fun HomeScreen(env: LauncherEnv) {
         }
     }
 
-    DisposableEffect(screen, env.showSearch.value) {
-        env.homeVisible.value = screen == Screen.HOME && !env.showSearch.value
+    val appForeground = env.appForeground.value
+    DisposableEffect(screen, env.showSearch.value, appForeground) {
+        env.homeVisible.value = appForeground && screen == Screen.HOME && !env.showSearch.value
         onDispose { }
     }
 

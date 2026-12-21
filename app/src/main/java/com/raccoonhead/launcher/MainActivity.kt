@@ -78,9 +78,11 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         env.widgetHost.start()
         registerPackageReceiver()
+        env.appForeground.value = true
     }
 
     override fun onStop() {
+        env.appForeground.value = false
         env.widgetHost.stop()
         unregisterPackageReceiver()
         super.onStop()

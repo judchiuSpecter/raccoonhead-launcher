@@ -77,6 +77,7 @@ class LauncherPrefs(context: Context) {
             iconStyle = en("s_iconStyle", IconStyle.values(), d.iconStyle),
             listAlignment = en("s_listAlignment", ListAlignment.values(), d.listAlignment),
             appTextSizeSp = sp.getFloat("s_appTextSizeSp", d.appTextSizeSp),
+            rowHeightDp = sp.getFloat("s_rowHeightDp", d.rowHeightDp),
             showAlphabetBar = bool("s_showAlphabetBar", d.showAlphabetBar),
             showSearchPill = bool("s_showSearchPill", d.showSearchPill),
             notificationDots = bool("s_notificationDots", d.notificationDots),
@@ -102,6 +103,7 @@ class LauncherPrefs(context: Context) {
             .putString("s_iconStyle", s.iconStyle.name)
             .putString("s_listAlignment", s.listAlignment.name)
             .putFloat("s_appTextSizeSp", s.appTextSizeSp)
+            .putFloat("s_rowHeightDp", s.rowHeightDp)
             .putBoolean("s_showAlphabetBar", s.showAlphabetBar)
             .putBoolean("s_showSearchPill", s.showSearchPill)
             .putBoolean("s_notificationDots", s.notificationDots)

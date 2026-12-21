@@ -63,6 +63,7 @@ data class LauncherSettings(
     val iconStyle: IconStyle = IconStyle.COLOR,
     val listAlignment: ListAlignment = ListAlignment.CENTER,
     val appTextSizeSp: Float = 18f,
+    val rowHeightDp: Float = 44f,
     val showAlphabetBar: Boolean = true,
     val showSearchPill: Boolean = true,
     // Notifications

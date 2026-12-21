@@ -380,6 +380,7 @@ fun HomeScreen(env: LauncherEnv) {
                             AppListRow(
                                 entry = item.entry,
                                 settingsTextSizeSp = settings.appTextSizeSp,
+                                rowHeightDp = settings.rowHeightDp,
                                 iconStyle = settings.iconStyle,
                                 alignment = settings.listAlignment,
                                 indent = item.inFolder != null,
@@ -401,6 +402,7 @@ fun HomeScreen(env: LauncherEnv) {
                                 members = item.members,
                                 expanded = item.expanded,
                                 settingsTextSizeSp = settings.appTextSizeSp,
+                                rowHeightDp = settings.rowHeightDp,
                                 alignment = settings.listAlignment,
                                 notificationCount = count,
                                 onClick = {

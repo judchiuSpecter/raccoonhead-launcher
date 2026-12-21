@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -221,6 +222,13 @@ fun SettingsScreen(
                     range = 14f..24f,
                     display = "${settings.appTextSizeSp.toInt()}sp",
                     onChange = { v -> prefs.updateSettings { it.copy(appTextSizeSp = v) } },
+                )
+                SliderRow(
+                    label = "Row spacing",
+                    value = settings.rowHeightDp,
+                    range = 36f..60f,
+                    display = "${settings.rowHeightDp.toInt()}dp",
+                    onChange = { v -> prefs.updateSettings { it.copy(rowHeightDp = v) } },
                 )
                 SwitchRow(
                     title = "Alphabet scrollbar",
@@ -575,21 +583,35 @@ fun requestDefaultLauncher(context: Context) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         try {
             val rm = context.getSystemService(RoleManager::class.java)
-            if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME) && !rm.isRoleHeld(RoleManager.ROLE_HOME)) {
+            if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME)) {
+                if (rm.isRoleHeld(RoleManager.ROLE_HOME)) {
+                    Toast.makeText(context, "Raccoonhead already holds the Home role.", Toast.LENGTH_SHORT).show()
+                    return
+                }
                 val intent = rm.createRequestRoleIntent(RoleManager.ROLE_HOME)
                 context.startActivity(intent)
                 return
+            } else {
+                Toast.makeText(
+                    context,
+                    "Home role unavailable on this device (rm=$rm, available=${rm?.isRoleAvailable(RoleManager.ROLE_HOME)}); falling back to system settings.",
+                    Toast.LENGTH_LONG,
+                ).show()
             }
-        } catch (_: Exception) { }
+        } catch (e: Exception) {
+            Toast.makeText(context, "Role request failed: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
     try {
         context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
-    } catch (_: Exception) {
+    } catch (e: Exception) {
         try {
             context.startActivity(
                 Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
-        } catch (_: Exception) { }
+        } catch (e2: Exception) {
+            Toast.makeText(context, "Couldn't open any settings screen: ${e2.message}", Toast.LENGTH_LONG).show()
+        }
     }
 }
 

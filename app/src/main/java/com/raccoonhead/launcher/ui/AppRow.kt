@@ -41,6 +41,7 @@ import com.raccoonhead.launcher.data.ListAlignment
 fun AppListRow(
     entry: AppEntry,
     settingsTextSizeSp: Float,
+    rowHeightDp: Float = 44f,
     iconStyle: IconStyle,
     alignment: ListAlignment,
     indent: Boolean,
@@ -56,7 +57,7 @@ fun AppListRow(
     Box(
         Modifier
             .fillMaxWidth()
-            .height(54.dp)
+            .height(rowHeightDp.dp)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = if (indent) 44.dp else 8.dp),
         contentAlignment = if (alignment == ListAlignment.CENTER) Alignment.Center else Alignment.CenterStart,
@@ -132,6 +133,7 @@ fun FolderListRow(
     members: List<AppEntry>,
     expanded: Boolean,
     settingsTextSizeSp: Float,
+    rowHeightDp: Float = 44f,
     alignment: ListAlignment,
     notificationCount: Int,
     onClick: () -> Unit,
@@ -140,7 +142,7 @@ fun FolderListRow(
     Box(
         Modifier
             .fillMaxWidth()
-            .height(54.dp)
+            .height(rowHeightDp.dp)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 8.dp),
         contentAlignment = if (alignment == ListAlignment.CENTER) Alignment.Center else Alignment.CenterStart,
